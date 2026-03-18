@@ -53,6 +53,18 @@ public enum DeviceIdentityStore {
         return identity
     }
 
+    /// Deletes the persisted device identity, forcing a fresh keypair to be generated on the
+    /// next `loadOrCreate()` call. Call this when the gateway rejects the current device
+    /// signature so the device re-registers itself cleanly.
+    @discardableResult
+    public static func reset() -> DeviceIdentity {
+        let url = self.fileURL()
+        try? FileManager.default.removeItem(at: url)
+        let identity = self.generate()
+        self.save(identity)
+        return identity
+    }
+
     public static func signPayload(_ payload: String, identity: DeviceIdentity) -> String? {
         guard let privateKeyData = Data(base64Encoded: identity.privateKey) else { return nil }
         do {

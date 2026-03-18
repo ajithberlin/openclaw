@@ -241,7 +241,8 @@ enum GatewaySettingsStore {
 
         // Already migrated if Keychain entry exists.
         if KeychainStore.loadString(
-            service: self.gatewayService, account: self.lastGatewayConnectionAccount) != nil
+            service: self.gatewayService,
+            account: self.lastGatewayConnectionAccount) != nil
         {
             // Clean up legacy keys.
             self.removeLastGatewayDefaults(defaults)

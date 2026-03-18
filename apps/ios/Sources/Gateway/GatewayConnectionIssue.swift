@@ -5,6 +5,7 @@ enum GatewayConnectionIssue: Equatable {
     case tokenMissing
     case unauthorized
     case pairingRequired(requestId: String?)
+    case deviceSignatureInvalid
     case network
     case unknown(String)
 
@@ -17,7 +18,7 @@ enum GatewayConnectionIssue: Equatable {
 
     var needsAuthToken: Bool {
         switch self {
-        case .tokenMissing, .unauthorized:
+        case .tokenMissing, .unauthorized, .deviceSignatureInvalid:
             return true
         default:
             return false
@@ -36,6 +37,9 @@ enum GatewayConnectionIssue: Equatable {
 
         if lower.contains("pairing required") || lower.contains("not_paired") || lower.contains("not paired") {
             return .pairingRequired(requestId: self.extractRequestId(from: trimmed))
+        }
+        if lower.contains("device signature invalid") || lower.contains("device signature expired") {
+            return .deviceSignatureInvalid
         }
         if lower.contains("gateway token missing") {
             return .tokenMissing

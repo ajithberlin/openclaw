@@ -26,6 +26,19 @@ import Testing
         #expect(issue == .network)
     }
 
+    @Test func detectsDeviceSignatureInvalid() {
+        let issue = GatewayConnectionIssue.detect(from: "Gateway error: connect to gateway @ wss://example.proxy.runpod.net:443: device signature invalid")
+        #expect(issue == .deviceSignatureInvalid)
+        #expect(issue.needsAuthToken)
+        #expect(!issue.needsPairing)
+    }
+
+    @Test func detectsDeviceSignatureExpired() {
+        let issue = GatewayConnectionIssue.detect(from: "Gateway error: device signature expired")
+        #expect(issue == .deviceSignatureInvalid)
+        #expect(issue.needsAuthToken)
+    }
+
     @Test func returnsNoneForBenignStatus() {
         let issue = GatewayConnectionIssue.detect(from: "Connected")
         #expect(issue == .none)

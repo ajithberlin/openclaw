@@ -505,7 +505,11 @@ struct OnboardingWizardView: View {
                     .autocorrectionDisabled()
                 SecureField("Gateway Password", text: self.$gatewayPassword)
 
-                if self.issue.needsAuthToken {
+                if self.issue == .deviceSignatureInvalid {
+                    Text("Token is accepted — the issue is this device's keypair, not the token. Use \"Reset Device Identity\" below.")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                } else if self.issue == .tokenMissing || self.issue == .unauthorized {
                     Text("Gateway rejected credentials. Scan a fresh QR code or update token/password.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -513,6 +517,24 @@ struct OnboardingWizardView: View {
                     Text("Auth token looks valid.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                }
+            }
+
+            if self.issue == .deviceSignatureInvalid {
+                Section {
+                    Button(role: .destructive) {
+                        self.resetDeviceIdentity()
+                    } label: {
+                        Label("Reset Device Identity", systemImage: "key.slash")
+                    }
+                    .disabled(self.connectingGatewayID != nil)
+                } header: {
+                    Text("Device Identity")
+                } footer: {
+                    Text(
+                        "The gateway rejected this device's cryptographic signature. "
+                            + "This can happen after reinstalling the app or if the gateway's device registry was reset. "
+                            + "Tap \"Reset Device Identity\" to generate a new keypair, then scan the QR code again to re-pair.")
                 }
             }
 
@@ -844,6 +866,13 @@ struct OnboardingWizardView: View {
         self.statusLine = "Connecting to \(host):\(self.manualPort)…"
         defer { self.connectingGatewayID = nil }
         await self.gatewayController.connectManual(host: host, port: self.manualPort, useTLS: self.manualTLS)
+    }
+
+    private func resetDeviceIdentity() {
+        DeviceIdentityStore.reset()
+        self.issue = .none
+        self.statusLine = "Device identity reset. Scan QR code to re-pair."
+        self.openQRScannerFromOnboarding()
     }
 
     private func retryLastAttempt(silent: Bool = false) async {
